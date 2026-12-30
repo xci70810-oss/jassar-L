@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>For Layan — From Jassar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Montserrat:wght@300;400;500;600&family=Great+Vibes&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-obsidian: #06050a;
+      --bg-plum: #1a1126;
+      --card-bg: rgba(18, 14, 28, 0.72);
+      --glass-modal: rgba(15, 11, 24, 0.78);
+      --gold: #d4af37;
+      --gold-light: #f5e6b3;
+      --gold-soft: rgba(212, 175, 55, 0.28);
+      --text-main: #f7f4ec;
+      --text-muted: #b5ad9c;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: radial-gradient(circle at 50% 0%, #241836 0%, #0d0914 48%, #050408 100%);
+      color: var(--text-main);
+      font-family: 'Montserrat', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+
+    /* Interactive Stars & Floating 'L' Background */
+    #stars-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    #floating-letters {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .floating-l {
+      position: absolute;
+      bottom: -120px;
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      color: rgba(212, 175, 55, 0.16);
+      text-shadow: 0 0 18px rgba(212, 175, 55, 0.25);
+      user-select: none;
+      animation: floatLetter linear infinite;
+    }
+
+    @keyframes floatLetter {
+      0% {
+        transform: translateY(0) rotate(-18deg) scale(0.85);
+        opacity: 0;
+      }
+      15% {
+        opacity: 1;
+      }
+      85% {
+        opacity: 0.75;
+      }
+      100% {
+        transform: translateY(-120vh) rotate(22deg) scale(1.25);
+        opacity: 0;
+      }
+    }
+
+    /* Click / Burst Sparkles */
+    .sparkle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 999;
+      font-size: 1.25rem;
+      animation: sparkleFloat 2.8s ease-out forwards;
+    }
+
+    @keyframes sparkleFloat {
+      0% {
+        opacity: 1;
+        transform: translateY(0) scale(0.9) rotate(0deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-190px) scale(1.6) rotate(50deg);
+      }
+    }
+
+    /* Layout Container */
+    .container {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 860px;
+      padding: 50px 22px 90px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      margin-bottom: 38px;
+      animation: fadeInDown 1.1s ease;
+    }
+
+    .subtitle {
+      font-size: 0.76rem;
+      letter-spacing: 5.5px;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 12px;
+      opacity: 0.92;
+    }
+
+    .title {
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(3.4rem, 8.5vw, 5.4rem);
+      font-weight: 400;
+      background: linear-gradient(135deg, #fff8dc 0%, #d4af37 48%, #f5e6b3 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.18;
+      filter: drop-shadow(0 8px 25px rgba(212, 175, 55, 0.2));
+    }
+
+    /* Envelope Gate */
+    .envelope-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 360px;
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .envelope-section.hidden {
+      display: none;
+    }
+
+    .envelope {
+      width: 300px;
+      height: 190px;
+      background: linear-gradient(145deg, #221931, #120d1b);
+      border: 1px solid var(--gold-soft);
+      border-radius: 14px;
+      position: relative;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 28px 65px rgba(0, 0, 0, 0.68), 0 0 35px rgba(212, 175, 55, 0.14);
+      transition: transform 0.4s ease, box-shadow 0.4s ease;
+    }
+
+    .envelope::after {
+      content: '';
+      position: absolute;
+      inset: 8px;
+      border: 1px solid rgba(212, 175, 55, 0.22);
+      border-radius: 9px;
+      pointer-events: none;
+    }
+
+    .envelope:hover {
+      transform: translateY(-9px) scale(1.03);
+      box-shadow: 0 35px 75px rgba(0, 0, 0, 0.78), 0 0 50px rgba(212, 175, 55, 0.28);
+    }
+
+    .envelope::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 14px;
+      background:
+        linear-gradient(135deg, transparent 49.2%, rgba(212, 175, 55, 0.22) 50%, transparent 50.8%),
+        linear-gradient(225deg, transparent 49.2%, rgba(212, 175, 55, 0.22) 50%, transparent 50.8%);
+      pointer-events: none;
+    }
+
+    .wax-seal {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fff1c2, #c99b1f 62%, #6e4f04);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.65rem;
+      font-weight: 600;
+      color: #161020;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55), inset 0 2px 6px rgba(255, 255, 255, 0.5);
+      z-index: 2;
+      animation: sealPulse 2.3s infinite;
+    }
+
+    @keyframes sealPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 10px 24px rgba(0,0,0,0.55), 0 0 0 0 rgba(212,175,55,0.4); }
+      50% { transform: scale(1.08); box-shadow: 0 12px 28px rgba(0,0,0,0.6), 0 0 24px 8px rgba(212,175,55,0.18); }
+    }
+
+    .open-hint {
+      margin-top: 26px;
+      font-size: 0.82rem;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--gold-light);
+      opacity: 0.85;
+    }
+
+    /* Main Content */
+    .main-content {
+      width: 100%;
+      display: none;
+      flex-direction: column;
+      gap: 30px;
+      animation: fadeInUp 1.1s ease forwards;
+    }
+
+    .main-content.visible {
+      display: flex;
+    }
+
+    /* Double-Bordered Luxury Glass Card */
+    .glass-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--gold-soft);
+      border-radius: 22px;
+      padding: 36px 32px;
+      box-shadow: 0 28px 65px rgba(0, 0, 0, 0.58);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .glass-card::before {
+      content: '';
+      position: absolute;
+      inset: 7px;
+      border: 1px solid rgba(212, 175, 55, 0.14);
+      border-radius: 16px;
+      pointer-events: none;
+    }
+
+    .card-top-line {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+
+    /* Section Headers */
+    .section-header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .section-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.9rem;
+      color: var(--gold-light);
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+    }
+
+    .section-sub {
+      font-size: 0.74rem;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    /* Status Pill */
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(212, 175, 55, 0.1);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      color: var(--gold-light);
+      font-size: 0.72rem;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 10px var(--gold);
+      animation: blink 1.6s infinite;
+    }
+
+    .status-pill.paused .status-dot {
+      background: #9e9688;
+      box-shadow: none;
+      animation: none;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.8); }
+    }
+
+    /* YouTube Video Frame */
+    .video-wrapper {
+      position: relative;
+      padding-bottom: 56.25%;
+      height: 0;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(212, 175, 55, 0.32);
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
+      background: #050408;
+    }
+
+    .video-wrapper iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    /* Floating 3D Glass Lyrics Box */
+    .lyrics-modal-box {
+      margin-top: 22px;
+      background: var(--glass-modal);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(212, 175, 55, 0.38);
+      border-radius: 20px;
+      padding: 22px 20px;
+      box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(255, 245, 210, 0.16);
+      position: relative;
+    }
+
+    .lyrics-modal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.18);
+      font-size: 0.72rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--gold-light);
+    }
+
+    .lyrics-3d-viewport {
+      height: 290px;
+      overflow-y: auto;
+      perspective: 900px;
+      scroll-behavior: smooth;
+      padding: 110px 10px;
+      mask-image: linear-gradient(to bottom, transparent 0%, black 18%, black 82%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 18%, black 82%, transparent 100%);
+      scrollbar-width: thin;
+      scrollbar-color: rgba(212, 175, 55, 0.4) transparent;
+    }
+
+    .lyrics-3d-viewport::-webkit-scrollbar {
+      width: 4px;
+    }
+    .lyrics-3d-viewport::-webkit-scrollbar-thumb {
+      background: rgba(212, 175, 55, 0.4);
+      border-radius: 10px;
+    }
+
+    .lyrics-list {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      transform-style: preserve-3d;
+    }
+
+    .lyric-line {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.35rem;
+      line-height: 1.5;
+      text-align: center;
+      color: rgba(235, 228, 212, 0.32);
+      max-width: 92%;
+      cursor: pointer;
+      padding: 6px 14px;
+      border-radius: 12px;
+      transition: all 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: translateZ(-55px) scale(0.88) rotateX(10deg);
+      filter: blur(1.4px);
+    }
+
+    .lyric-line:hover {
+      color: rgba(245, 230, 179, 0.78);
+      filter: blur(0px);
+    }
+
+    .lyric-line.active {
+      font-size: 1.72rem;
+      font-weight: 600;
+      color: #fff8e1;
+      text-shadow:
+        0 0 22px rgba(212, 175, 55, 0.75),
+        0 4px 18px rgba(0, 0, 0, 0.8);
+      background: rgba(212, 175, 55, 0.1);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      transform: translateZ(38px) scale(1.06) rotateX(0deg);
+      filter: blur(0px);
+    }
+
+    .lyric-line.near {
+      color: rgba(238, 230, 214, 0.62);
+      transform: translateZ(-12px) scale(0.95) rotateX(4deg);
+      filter: blur(0.4px);
+    }
+
+    .lyric-time-badge {
+      display: inline-block;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.62rem;
+      color: var(--gold);
+      opacity: 0.65;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+
+    /* Lyrics Editor */
+    .lyrics-edit-area {
+      width: 100%;
+      min-height: 150px;
+      margin-top: 16px;
+      padding: 14px;
+      background: rgba(8, 6, 14, 0.85);
+      border: 1px solid var(--gold-soft);
+      border-radius: 12px;
+      color: var(--text-main);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.88rem;
+      line-height: 1.7;
+      display: none;
+      resize: vertical;
+    }
+
+    /* Letter Section */
+    .letter-greeting {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.15rem;
+      font-style: italic;
+      color: var(--gold-light);
+      margin-bottom: 20px;
+    }
+
+    .letter-body {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.4rem;
+      line-height: 1.95;
+      color: var(--text-main);
+    }
+
+    .letter-body p {
+      margin-bottom: 18px;
+    }
+
+    .signature-block {
+      margin-top: 30px;
+      text-align: right;
+    }
+
+    .signature-label {
+      font-size: 0.78rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .signature-name {
+      font-family: 'Great Vibes', cursive;
+      font-size: 3rem;
+      color: var(--gold);
+    }
+
+    /* Buttons */
+    .actions {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 22px;
+    }
+
+    .btn-luxury {
+      background: transparent;
+      border: 1px solid var(--gold);
+      color: var(--gold-light);
+      padding: 11px 26px;
+      border-radius: 999px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.78rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.35s ease;
+    }
+
+    .btn-luxury:hover {
+      background: var(--gold);
+      color: #09070e;
+      box-shadow: 0 0 26px rgba(212, 175, 55, 0.45);
+      transform: translateY(-2px);
+    }
+
+    .footer {
+      margin-top: 32px;
+      text-align: center;
+      font-size: 0.75rem;
+      letter-spacing: 3px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      opacity: 0.72;
+    }
+
+    @keyframes fadeInDown {
+      from { opacity: 0; transform: translateY(-25px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(35px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 600px) {
+      .glass-card { padding: 26px 18px; }
+      .lyric-line.active { font-size: 1.42rem; }
+      .letter-body { font-size: 1.22rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Animated Stars Canvas & Floating 'L' Letters -->
+  <canvas id="stars-canvas"></canvas>
+  <div id="floating-letters" aria-hidden="true"></div>
+
+  <div class="container">
+    <!-- Title Header -->
+    <header class="header">
+      <div class="subtitle">A Private Dedication</div>
+      <h1 class="title">For Layan</h1>
+    </header>
+
+    <!-- Step 1: Royal Envelope Gate -->
+    <section class="envelope-section" id="envelopeSection">
+      <div class="envelope" id="openEnvelopeBtn" title="Tap to open">
+        <div class="wax-seal">J</div>
+      </div>
+      <div class="open-hint">Tap the seal to open your letter</div>
+    </section>
+
+    <!-- Step 2: Main Luxury Experience -->
+    <main class="main-content" id="mainContent">
+
+      <!-- 1. Music Video + Floating 3D Glass Lyrics Modal -->
+      <section class="glass-card">
+        <div class="card-top-line"></div>
+        <div class="section-header">
+          <div class="status-pill paused" id="playerStatusPill">
+            <span class="status-dot"></span>
+            <span id="playerStatusText">Ready to Play</span>
+          </div>
+          <h2 class="section-title">Our Soundtrack</h2>
+          <div class="section-sub">Auto-synced 3D lyrics follow play, pause &amp; seek</div>
+        </div>
+
+        <!-- YouTube Player Container -->
+        <div class="video-wrapper">
+          <div id="ytPlayerContainer"></div>
+        </div>
+
+        <!-- Floating 3D Glass Lyrics Box -->
+        <div class="lyrics-modal-box">
+          <div class="lyrics-modal-top">
+            <span>3D Synced Lyrics</span>
+            <span id="currentTimeLabel">00:00</span>
+          </div>
+
+          <div class="lyrics-3d-viewport" id="lyricsViewport">
+            <div class="lyrics-list" id="lyricsList"></div>
+          </div>
+
+          <textarea
+            class="lyrics-edit-area"
+            id="lyricsInput"
+            placeholder="[00:05] First line of the song&#10;[00:14] Second line of the song&#10;[02:00] Line at 2:00..."></textarea>
+
+          <div class="actions">
+            <button class="btn-luxury" id="editLyricsBtn">Edit Full Lyrics &amp; Timestamps</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Dedication Letter -->
+      <section class="glass-card">
+        <div class="card-top-line"></div>
+        <div class="letter-greeting">My Dearest Layan,</div>
+
+        <div class="letter-body">
+          <p>
+            Some people enter our lives quietly, yet they effortlessly change the way the entire world feels. Since the day you became a part of my thoughts, everything has carried a little more warmth, a little more grace, and a lot more meaning.
+          </p>
+          <p>
+            I wanted to create something timeless just for you—a small corner of the internet where you can pause, breathe, and always be reminded of how deeply appreciated you are. Your kindness, your smile, and the calm presence you bring are truly rare.
+          </p>
+          <p>
+            Whenever you listen to this song, I hope it reminds you of the beauty you bring into the lives of those around you, and that you are always cherished more than words could ever capture.
+          </p>
+        </div>
+
+        <div class="signature-block">
+          <div class="signature-label">Always yours,</div>
+          <div class="signature-name">Jassar</div>
+        </div>
+
+        <div class="actions">
+          <button class="btn-luxury" id="sparkleBtn">Send a Sparkle ✨</button>
+          <button class="btn-luxury" id="replayBtn">Close Letter</button>
+        </div>
+      </section>
+
+      <footer class="footer">
+        Crafted with love by Jassar &bull; For Layan
+      </footer>
+
+    </main>
+  </div>
+
+  <!-- YouTube IFrame API -->
+  <script src="https://www.youtube.com/iframe_api"></script>
+
+  <script>
+    // =====================================================
+    // 1. DEFAULT SONG ID & SYNCED LYRICS (Edit Here Anytime)
+    // =====================================================
+    const VIDEO_ID = 'OIBHZKuHRss';
+    const STORAGE_KEY = 'layan_3d_synced_lyrics_v1';
+
+    const DEFAULT_LRC = `[00:00] ♪ Press play to experience the melody ♪
+[00:12] Write the first line of your song here
+[00:22] It floats in 3D as the music plays
+[00:34] Pause the video and the lyrics rest with you
+[00:48] Skip forward or backward to any second
+[01:05] And the glass box glides directly to that moment
+[02:00] For Layan — crafted with love by Jassar`;
+
+    // =====================================================
+    // 2. INTERACTIVE STARS & FLOATING 'L' BACKGROUND
+    // =====================================================
+    const canvas = document.getElementById('stars-canvas');
+    const ctx = canvas.getContext('2d');
+    let stars = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    function createStars() {
+      stars = [];
+      for (let i = 0; i < 130; i++) {
+        stars.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          r: Math.random() * 1.45 + 0.3,
+          phase: Math.random() * Math.PI * 2,
+          speed: Math.random() * 0.015 + 0.005
+        });
+      }
+    }
+
+    function animateStars() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      stars.forEach(s => {
+        s.phase += s.speed;
+        const opacity = ((Math.sin(s.phase) + 1) / 2) * 0.78 + 0.12;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(245, 230, 179, ${opacity})`;
+        ctx.fill();
+      });
+      requestAnimationFrame(animateStars);
+    }
+
+    window.addEventListener('resize', () => {
+      resizeCanvas();
+      createStars();
+    });
+    resizeCanvas();
+    createStars();
+    animateStars();
+
+    // Generate Floating 'L' Letters in the Background
+    const lettersContainer = document.getElementById('floating-letters');
+    function spawnFloatingL() {
+      const el = document.createElement('div');
+      el.className = 'floating-l';
+      el.textContent = 'L';
+      const size = 28 + Math.random() * 58;
+      const duration = 14 + Math.random() * 14;
+      el.style.left = Math.random() * 100 + 'vw';
+      el.style.fontSize = size + 'px';
+      el.style.animationDuration = duration + 's';
+      el.style.opacity = (0.08 + Math.random() * 0.16).toFixed(2);
+      lettersContainer.appendChild(el);
+      setTimeout(() => el.remove(), duration * 1000);
+    }
+
+    // Seed initial floating letters & keep spawning
+    for (let i = 0; i < 12; i++) {
+      setTimeout(spawnFloatingL, i * 900);
+    }
+    setInterval(spawnFloatingL, 1800);
+
+    // Sparkle Burst Effect (also triggers on double click anywhere)
+    function createSparkles(count = 14, originX = null, originY = null) {
+      const symbols = ['✨', '💛', '🤍', '⭐', '💫'];
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('div');
+        el.className = 'sparkle';
+        el.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+        el.style.left = (originX !== null ? originX + (Math.random() - 0.5) * 140 : Math.random() * window.innerWidth) + 'px';
+        el.style.top = (originY !== null ? originY + (Math.random() - 0.5) * 60 : window.innerHeight * 0.6 + Math.random() * 180) + 'px';
+        el.style.animationDuration = (2.1 + Math.random() * 1.4) + 's';
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 3600);
+      }
+    }
+
+    document.addEventListener('dblclick', (e) => {
+      createSparkles(10, e.clientX, e.clientY);
+    });
+
+    // =====================================================
+    // 3. LRC PARSER & 3D SYNCED LYRICS RENDERER
+    // =====================================================
+    let parsedLyrics = [];
+    let currentActiveIndex = -1;
+    let rawLrc = localStorage.getItem(STORAGE_KEY) || DEFAULT_LRC;
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function parseLRC(text) {
+      const lines = text.split('\n');
+      const result = [];
+      const regex = /\[(\d{1,2}):(\d{2}(?:\.\d{1,2})?)\]\s*(.*)/;
+      lines.forEach(line => {
+        const match = line.match(regex);
+        if (match) {
+          const minutes = parseInt(match[1], 10);
+          const seconds = parseFloat(match[2]);
+          result.push({
+            time: minutes * 60 + seconds,
+            text: match[3].trim() || '♪'
+          });
+        }
+      });
+      return result.sort((a, b) => a.time - b.time);
+    }
+
+    const lyricsList = document.getElementById('lyricsList');
+    const lyricsViewport = document.getElementById('lyricsViewport');
+    const currentTimeLabel = document.getElementById('currentTimeLabel');
+
+    function renderLyrics() {
+      parsedLyrics = parseLRC(rawLrc);
+      lyricsList.innerHTML = '';
+      parsedLyrics.forEach((item, idx) => {
+        const div = document.createElement('div');
+        div.className = 'lyric-line';
+        div.dataset.index = idx;
+        div.innerHTML = `<span class="lyric-time-badge">${formatTime(item.time)}</span>${item.text}`;
+        div.addEventListener('click', () => {
+          if (ytPlayer && typeof ytPlayer.seekTo === 'function') {
+            ytPlayer.seekTo(item.time, true);
+            ytPlayer.playVideo();
+            updateActiveLyric(item.time);
+          }
+        });
+        lyricsList.appendChild(div);
+      });
+      currentActiveIndex = -1;
+      updateActiveLyric(0);
+    }
+
+    function updateActiveLyric(currentTime) {
+      currentTimeLabel.textContent = formatTime(currentTime);
+      if (!parsedLyrics.length) return;
+
+      let activeIdx = 0;
+      for (let i = 0; i < parsedLyrics.length; i++) {
+        if (currentTime >= parsedLyrics[i].time) {
+          activeIdx = i;
+        } else {
+          break;
+        }
+      }
+
+      if (activeIdx === currentActiveIndex) return;
+      currentActiveIndex = activeIdx;
+
+      const allLines = lyricsList.querySelectorAll('.lyric-line');
+      allLines.forEach((el, idx) => {
+        el.classList.remove('active', 'near');
+        if (idx === activeIdx) {
+          el.classList.add('active');
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } else if (Math.abs(idx - activeIdx) === 1) {
+          el.classList.add('near');
+        }
+      });
+    }
+
+    renderLyrics();
+
+    // =====================================================
+    // 4. YOUTUBE IFRAME API INTEGRATION
+    // =====================================================
+    let ytPlayer = null;
+    let syncTimer = null;
+    const statusPill = document.getElementById('playerStatusPill');
+    const statusText = document.getElementById('playerStatusText');
+
+    function setStatus(label, isPlaying) {
+      statusText.textContent = label;
+      statusPill.classList.toggle('paused', !isPlaying);
+    }
+
+    function startSyncLoop() {
+      if (syncTimer) clearInterval(syncTimer);
+      syncTimer = setInterval(() => {
+        if (ytPlayer && typeof ytPlayer.getCurrentTime === 'function') {
+          updateActiveLyric(ytPlayer.getCurrentTime());
+        }
+      }, 250);
+    }
+
+    function stopSyncLoop() {
+      if (syncTimer) {
+        clearInterval(syncTimer);
+        syncTimer = null;
+      }
+    }
+
+    window.onYouTubeIframeAPIReady = function () {
+      ytPlayer = new YT.Player('ytPlayerContainer', {
+        videoId: VIDEO_ID,
+        playerVars: {
+          rel: 0,
+          modestbranding: 1,
+          playsinline: 1
+        },
+        events: {
+          onStateChange: function (event) {
+            if (event.data === YT.PlayerState.PLAYING) {
+              setStatus('Now Playing', true);
+              startSyncLoop();
+            } else if (event.data === YT.PlayerState.PAUSED) {
+              setStatus('Paused', false);
+              if (ytPlayer && typeof ytPlayer.getCurrentTime === 'function') {
+                updateActiveLyric(ytPlayer.getCurrentTime());
+              }
+              stopSyncLoop();
+            } else if (event.data === YT.PlayerState.ENDED) {
+              setStatus('Ended', false);
+              stopSyncLoop();
+            }
+          }
+        }
+      });
+    };
+
+    // =====================================================
+    // 5. ENVELOPE & BUTTON INTERACTIONS
+    // =====================================================
+    const envelopeSection = document.getElementById('envelopeSection');
+    const mainContent = document.getElementById('mainContent');
+    const openEnvelopeBtn = document.getElementById('openEnvelopeBtn');
+    const replayBtn = document.getElementById('replayBtn');
+    const sparkleBtn = document.getElementById('sparkleBtn');
+
+    openEnvelopeBtn.addEventListener('click', () => {
+      envelopeSection.classList.add('hidden');
+      mainContent.classList.add('visible');
+      createSparkles(22);
+      if (ytPlayer && typeof ytPlayer.playVideo === 'function') {
+        ytPlayer.playVideo();
+      }
+    });
+
+    replayBtn.addEventListener('click', () => {
+      if (ytPlayer && typeof ytPlayer.pauseVideo === 'function') {
+        ytPlayer.pauseVideo();
+      }
+      mainContent.classList.remove('visible');
+      envelopeSection.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    sparkleBtn.addEventListener('click', () => {
+      createSparkles(18);
+    });
+
+    // Interactive Lyrics Editor
+    const editLyricsBtn = document.getElementById('editLyricsBtn');
+    const lyricsInput = document.getElementById('lyricsInput');
+    let isEditing = false;
+
+    editLyricsBtn.addEventListener('click', () => {
+      if (!isEditing) {
+        lyricsInput.value = rawLrc;
+        lyricsInput.style.display = 'block';
+        editLyricsBtn.textContent = 'Save Lyrics';
+        isEditing = true;
+      } else {
+        const updated = lyricsInput.value.trim();
+        if (updated) {
+          rawLrc = updated;
+          localStorage.setItem(STORAGE_KEY, rawLrc);
+          renderLyrics();
+        }
+        lyricsInput.style.display = 'none';
+        editLyricsBtn.textContent = 'Edit Full Lyrics & Timestamps';
+        isEditing = false;
+      }
+    });
+  </script>
+</body>
+</html>
